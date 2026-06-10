@@ -1,0 +1,124 @@
+# Lesson Schema v1.0 — EduSense AI Teacher
+# Pydantic-compatible YAML format for lesson content authoring.
+#
+# Storage: content/lessons/{subject_id}/{lesson_id}.yaml
+
+schema_version: "1.0"
+
+lesson:
+  id: math_grade8_linear_eq_01
+  subject_id: math_grade8
+  locale: vi
+  title: "Phương trình bậc nhất một ẩn"
+  description: "Giới thiệu và giải phương trình bậc nhất cơ bản dạng ax + b = 0"
+  grade: 8
+  difficulty: 2  # 1-5
+  estimated_minutes: 25
+  tags:
+    - algebra
+    - linear_equation
+  prerequisites:
+    - math_grade8_integer_ops_01
+  objectives:
+    - id: obj1
+      text: "Nhận biết phương trình bậc nhất một ẩn"
+    - id: obj2
+      text: "Giải phương trình dạng ax + b = 0"
+    - id: obj3
+      text: "Kiểm tra nghiệm bằng thế ngược"
+
+  rag_sources:
+    - doc_id: sgk_toan8_ch2
+      pages: [42, 48]
+
+  steps:
+    - id: step_intro
+      type: explain
+      title: "Giới thiệu"
+      content: |
+        Hôm nay mình học phương trình bậc nhất một ẩn.
+        Em đã từng tìm x trong bài toán thực tế chưa? Ví dụ: mua 2 cái bánh, tổng 40k...
+      teacher_notes: "Hook bằng ví dụ tiền VN"
+      min_duration_sec: 60
+
+    - id: step_define
+      type: explain
+      title: "Định nghĩa"
+      content: |
+        Phương trình bậc nhất một ẩn có dạng ax + b = 0 (a ≠ 0).
+        Nghiệm: x = -b/a
+      key_points:
+        - "Một ẩn x"
+        - "Bậc nhất nghĩa là số mũ của x là 1"
+
+    - id: step_example1
+      type: worked_example
+      title: "Ví dụ mẫu"
+      problem: "Giải: 2x - 6 = 0"
+      solution_steps:
+        - "2x = 6"
+        - "x = 3"
+      ask_student: false
+
+    - id: step_practice1
+      type: practice
+      title: "Em thử"
+      prompt: "Giải phương trình: 3x + 9 = 0. Em làm từng bước nhé."
+      hints:
+        - "Đưa 9 sang vế phải, đổi dấu."
+        - "Chia cả hai vế cho 3."
+      expected_answer: "x = -3"
+      answer_type: equation  # equation | numeric | text | mcq
+
+    - id: step_quiz1
+      type: quiz
+      title: "Kiểm tra nhanh"
+      questions:
+        - id: q1
+          type: mcq
+          question: "Phương trình nào là bậc nhất một ẩn?"
+          options:
+            - id: a
+              text: "x² + 1 = 0"
+              correct: false
+            - id: b
+              text: "2x - 5 = 0"
+              correct: true
+            - id: c
+              text: "xy = 1"
+              correct: false
+          explanation: "2x - 5 = 0 có một ẩn x, bậc 1."
+
+        - id: q2
+          type: numeric
+          question: "Nghiệm của 4x - 8 = 0 là?"
+          correct_answer: 2
+          tolerance: 0
+          explanation: "4x = 8 → x = 2"
+
+    - id: step_summary
+      type: summary
+      title: "Tổng kết"
+      content: |
+        Hôm nay em đã học dạng ax + b = 0 và cách giải x = -b/a.
+        Bài sau: phương trình phức tạp hơn — chuyển vế.
+      next_lesson_id: math_grade8_linear_eq_02
+
+  assessment:
+    pass_quiz_score: 0.6  # 60% to mark lesson complete
+    mastery_threshold: 0.8
+
+  metadata:
+    author: "content-team"
+    version: 1
+    reviewed: false
+    created_at: "2026-06-09"
+
+# --- Step types reference ---
+# explain        : Teacher explains concept (voice + optional whiteboard)
+# worked_example : Teacher demonstrates solution
+# practice       : Student attempts; Socratic hints
+# quiz           : Formal assessment MCQ/numeric/text
+# summary        : Recap + next lesson pointer
+# video          : (future) embed URL
+# reading        : (future) RAG chunk display

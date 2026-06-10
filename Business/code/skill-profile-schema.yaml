@@ -1,0 +1,133 @@
+# Skill Profile & Career Data Schema v1.0
+# Connects: Teaching Engine → Career Engine → Job Engine
+# See: Business/10-career-and-jobs-module.md
+
+schema_version: "1.0"
+
+user_profile:
+  user_id: "uuid"
+  locale: vi
+  stage: student_thpt  # student_thpt | university | job_seeker | employed | career_change
+  birth_year: 2007
+  location:
+    city: "Ho Chi Minh City"
+    willing_remote: true
+
+  education:
+    - level: high_school
+      institution: "THPT Example"
+      graduation_year: 2025
+      major_track: null
+
+  career_assessments:
+    - type: riasec
+      completed_at: "2026-06-01T10:00:00Z"
+      scores:
+        R: 0.3
+        I: 0.85
+        A: 0.4
+        S: 0.55
+        E: 0.35
+        C: 0.5
+      top_codes: ["I", "S", "C"]
+
+    - type: mbti_lite
+      completed_at: "2026-06-01T10:20:00Z"
+      result: "INTJ"
+
+  skills:
+    - skill_id: python_basics
+      taxonomy: edusense_v1
+      display_name: "Python cơ bản"
+      level: 0.78
+      verified: true
+      verified_at: "2026-05-28"
+      sources:
+        - type: lesson_completion
+          lesson_id: python_101
+          quiz_score: 0.85
+
+    - skill_id: sql_fundamentals
+      skill_id_ref: sql_fundamentals
+      level: 0.45
+      verified: false
+      sources:
+        - type: self_report
+
+    - skill_id: communication
+      level: 0.62
+      verified: false
+      sources:
+        - type: mock_interview
+          session_id: mock_2026_06_05
+          score: 6.5
+
+  career_goals:
+    target_roles:
+      - role_id: junior_data_analyst
+        priority: 1
+      - role_id: backend_intern
+        priority: 2
+    target_industries: ["tech", "fintech"]
+    timeline_months: 12
+    salary_expectation_vnd:
+      min: 8000000
+      max: 15000000
+
+  documents:
+    cv:
+      file_url: "s3://.../cv.pdf"
+      last_reviewed_at: "2026-06-05"
+      ai_score: 7.2
+      version: 3
+    portfolio_url: "https://github.com/example"
+
+  job_preferences:
+    types: ["intern", "fulltime"]
+    locations: ["HCM", "remote"]
+    start_availability: "2026-09-01"
+
+# --- Job posting schema (employer side) ---
+
+job_posting:
+  id: "job_uuid"
+  employer_id: "emp_uuid"
+  title: "Intern Python Developer"
+  description_md: "..."
+  requirements:
+    skills:
+      - skill_id: python_basics
+        min_level: 0.6
+        required: true
+      - skill_id: sql_fundamentals
+        min_level: 0.3
+        required: false
+    education_min: "university_student_year_2"
+    experience_years_min: 0
+  compensation:
+    salary_min_vnd: 5000000
+    salary_max_vnd: 8000000
+    type: "gross_monthly"
+  location:
+    city: "Ho Chi Minh City"
+    remote: hybrid
+  posted_at: "2026-06-01"
+  expires_at: "2026-07-01"
+  status: active
+
+# --- Match result ---
+
+job_match:
+  user_id: "uuid"
+  job_id: "job_uuid"
+  match_score: 0.92
+  breakdown:
+    skill_overlap: 0.88
+    interest_alignment: 0.95
+    location_salary_fit: 1.0
+    education_fit: 0.9
+    verified_bonus: 0.05
+  explanation_vi: "Bạn đã verified Python 78% và prefer intern tại HCM — phù hợp JD."
+  recommended_actions:
+    - "Hoàn thành SQL fundamentals để tăng match lên 96%"
+    - "Làm mock interview Backend trước khi apply"

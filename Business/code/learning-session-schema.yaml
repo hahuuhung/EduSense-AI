@@ -1,0 +1,108 @@
+# Learning Session Record (LSR) Schema v1.0
+# EduSense AI — log buổi học, phụ huynh, cải thiện chất lượng
+# See: Business/13-learning-session-records.md
+
+schema_version: "1.0"
+
+learning_session:
+  session_id: "2026-06-09_20-00-00_a1b2c3d4"
+  history_uid: "2026-06-09_20-00-00_a1b2c3d4"  # maps to OLV chat_history file
+  conf_uid: "ai_teacher_linh_001"
+
+  student:
+    user_id: null           # null until auth Phase 3
+    display_name: "Minh"
+    grade: 8
+
+  lesson:
+    lesson_id: math_grade8_linear_eq_01
+    lesson_title: "Phương trình bậc nhất một ẩn"
+    subject_id: math_grade8
+
+  timing:
+    started_at: "2026-06-09T20:00:00+07:00"
+    ended_at: "2026-06-09T20:22:00+07:00"
+    duration_sec: 1320
+    timezone: "Asia/Ho_Chi_Minh"
+
+  progress:
+    steps_completed: 3
+    steps_total: 5
+    status: partial         # not_started | in_progress | partial | completed
+    last_step_id: step_practice1
+
+  quiz_results:
+    - question_id: q1
+      correct: true
+      score: 1.0
+      student_answer: "x = 3"
+      at: "2026-06-09T20:15:00+07:00"
+    - question_id: q2
+      correct: false
+      score: 0.0
+      student_answer: "x = 2"
+      at: "2026-06-09T20:18:00+07:00"
+
+  engagement:
+    human_turns: 12
+    ai_turns: 14
+    hints_used: 2
+    screen_shares: 1
+
+  recording:
+    mode: log_only            # log_only | audio_clips | snapshots | video_full
+    consent_at: "2026-06-09T19:59:50+07:00"
+    parent_visible: true
+    retention_days: 90
+
+  artifacts:
+    - id: snap_001
+      type: snapshot
+      mime: image/jpeg
+      path: "data/sessions/2026-06-09_20-00-00_a1b2c3d4/snap_001.jpg"
+      caption: "Bài làm bước luyện tập"
+      at_offset_sec: 780
+
+  events:
+    - offset_sec: 0
+      type: lesson_start
+      payload: { lesson_id: math_grade8_linear_eq_01 }
+    - offset_sec: 45
+      type: step_enter
+      payload: { step_id: step_define }
+    - offset_sec: 320
+      type: quiz_submit
+      payload: { question_id: q1, correct: true }
+    - offset_sec: 450
+      type: hint_request
+      payload: { step_id: step_practice1 }
+    - offset_sec: 780
+      type: screen_capture
+      payload: { artifact_id: snap_001 }
+    - offset_sec: 1320
+      type: lesson_end
+      payload: { status: partial }
+
+  quality_signals:            # for internal analytics (optional)
+    asr_avg_confidence: null
+    llm_latency_p95_ms: null
+    user_rating: null         # 1-5 post-session optional
+
+# --- Event types reference ---
+# lesson_start | lesson_end | step_enter | step_complete
+# quiz_submit | hint_request | screen_capture | voice_interrupt
+# parent_view | session_delete
+
+# --- Parent weekly rollup (derived) ---
+parent_weekly_summary:
+  student_display_name: "Minh"
+  week_start: "2026-06-03"
+  sessions_count: 4
+  total_duration_sec: 7800
+  quiz_avg: 0.78
+  quiz_delta_vs_prev_week: 0.08
+  weak_topics:
+    - "Đổi vế phương trình"
+    - "Phân số"
+  session_ids:
+    - "2026-06-09_20-00-00_a1b2c3d4"

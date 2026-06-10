@@ -1,0 +1,147 @@
+# Daily Training Loop Schema v1.0
+# Human ↔ AI answer checking, daily evaluation, mastery
+# See: Business/14-human-ai-training-loop.md
+
+schema_version: "1.0"
+
+# --- One question in the bank (from lesson or daily generator) ---
+
+question:
+  id: q_linear_eq_02
+  skill_ids:
+    - linear_equation_solve
+    - linear_equation_check_solution
+  subject_id: math_grade8
+  lesson_id: math_grade8_linear_eq_01
+  type: numeric              # mcq | numeric | equation | text_short | text_essay | image_work
+  prompt_vi: "Giải phương trình: 2x - 8 = 0"
+  answer_key:
+    type: numeric
+    value: 4
+    tolerance: 0
+  rubric:                    # for partial credit / essay
+    max_score: 1.0
+    criteria:
+      - id: method
+        weight: 0.4
+        description: "Chuyển vế đúng"
+      - id: calculation
+        weight: 0.4
+        description: "Tính đúng"
+      - id: presentation
+        weight: 0.2
+        description: "Trình bày rõ"
+  hints:
+    - "Đưa -8 sang vế phải."
+    - "Chia cả hai vế cho 2."
+
+# --- Student submission ---
+
+answer_attempt:
+  id: att_20260609_001
+  user_id: local_minh
+  question_id: q_linear_eq_02
+  daily_pack_id: pack_2026-06-09_minh
+  session_id: "2026-06-09_20-00-00_abc"
+  submitted_at: "2026-06-09T20:15:00+07:00"
+  answer:
+    modality: voice
+    raw_transcript: "x bằng bốn"
+    normalized: "4"
+    image_path: null
+  grading:
+    status: finalized          # submitted | ai_graded | pending_human | finalized
+    correct: true
+    score: 1.0
+    ai_confidence: 0.94
+    ai_feedback_vi: "Chính xác! Em giải đúng rồi."
+    rubric_scores:
+      method: 1.0
+      calculation: 1.0
+      presentation: 0.9
+    graded_at: "2026-06-09T20:15:05+07:00"
+    grader: ai                 # ai | human | ai+human
+  human_review:
+    required: false
+    reviewer_id: null
+    reviewer_role: null        # parent | peer | teacher
+    override_score: null
+    override_reason: null
+    reviewed_at: null
+  retry_of: null               # att_id if this is a retry after feedback
+
+# --- Daily pack assigned each morning ---
+
+daily_pack:
+  id: pack_2026-06-09_minh
+  user_id: local_minh
+  date: "2026-06-09"
+  generated_by: ai             # ai | manual | template
+  blocks:
+    - type: warm_up
+      question_ids: [q_warm_01, q_warm_02]
+    - type: focus
+      question_ids: [q_linear_eq_02, q_linear_eq_03, q_check_01]
+    - type: new
+      question_ids: [q_new_01]
+    - type: challenge
+      question_ids: [q_challenge_01]
+      optional: true
+  progress:
+    total: 8
+    completed: 6
+    correct_first_try: 4
+  status: in_progress          # pending | in_progress | completed
+
+# --- End-of-day evaluation ---
+
+daily_evaluation:
+  id: eval_2026-06-09_minh
+  user_id: local_minh
+  date: "2026-06-09"
+  summary:
+    questions_attempted: 8
+    questions_correct_first_try: 5
+    accuracy_first_try: 0.625
+    study_duration_sec: 1680
+    sessions_count: 2
+  strengths:
+    - skill_id: linear_equation_solve
+      note: "Giải nhanh, ít cần hint"
+  weaknesses:
+    - skill_id: linear_equation_check_solution
+      note: "Hay quên thế ngược kiểm tra"
+  mastery_updates:
+    - skill_id: linear_equation_solve
+      old_level: 2
+      new_level: 3
+  tomorrow_plan:
+    warm_up_skills: [linear_equation_check_solution]
+    focus_lesson_id: math_grade8_linear_eq_02
+    target_questions: 8
+  digest_vi: |
+    Hôm nay em làm 8 câu, đúng ngay lần đầu 5 câu. Giỏi phần giải phương trình!
+    Mai mình ôn thêm bước kiểm tra nghiệm nhé.
+  parent_notified: false
+
+# --- Per-skill mastery (long-term) ---
+
+skill_mastery:
+  user_id: local_minh
+  skill_id: linear_equation_solve
+  level: 3                     # 0-4 see doc 14
+  last_practiced: "2026-06-09"
+  next_review_date: "2026-06-12"
+  streak_correct: 3
+  history_scores: [1.0, 1.0, 0.7, 1.0]
+
+# --- Human override log (improve AI grader) ---
+
+grading_correction:
+  id: corr_001
+  attempt_id: att_20260609_001
+  ai_score: 0.0
+  human_score: 1.0
+  reviewer_role: parent
+  reason: "Em viết x=4 dạng khác nhưng đúng"
+  used_for_prompt_tuning: false

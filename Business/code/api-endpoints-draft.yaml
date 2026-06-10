@@ -1,0 +1,247 @@
+openapi: 3.1.0
+info:
+  title: EduSense Teaching Platform API
+  version: 0.1.0-draft
+  description: |
+    REST API for AI Teacher lesson catalog, progress, and sessions.
+    Runs alongside Open-LLM-VTuber WebSocket server (port 12393).
+
+servers:
+  - url: http://localhost:12394/api/v1
+    description: Teaching Engine (draft port)
+
+tags:
+  - name: subjects
+  - name: lessons
+  - name: sessions
+  - name: progress
+  - name: rag
+
+paths:
+  /subjects:
+    get:
+      tags: [subjects]
+      summary: List available subjects
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+
+  /subjects/{subject_id}/lessons:
+    get:
+      tags: [lessons]
+      summary: List lessons in a subject
+      parameters:
+        - name: subject_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonSummary'
+
+  /lessons/{lesson_id}:
+    get:
+      tags: [lessons]
+      summary: Get full lesson definition
+      parameters:
+        - name: lesson_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+
+  /sessions:
+    post:
+      tags: [sessions]
+      summary: Start a learning session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lesson_id]
+              properties:
+                lesson_id:
+                  type: string
+                user_id:
+                  type: string
+                  description: Optional until auth Phase 2
+                resume:
+                  type: boolean
+                  default: true
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+
+  /sessions/{session_id}/progress:
+    patch:
+      tags: [progress]
+      summary: Update step progress
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                current_step_id:
+                  type: string
+                status:
+                  type: string
+                  enum: [in_progress, completed]
+      responses:
+        '200':
+          description: Updated
+
+  /sessions/{session_id}/quiz:
+    post:
+      tags: [sessions]
+      summary: Submit quiz answer
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_id, answer]
+              properties:
+                question_id:
+                  type: string
+                answer:
+                  type: string
+      responses:
+        '200':
+          description: Graded result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizResult'
+
+  /users/{user_id}/progress:
+    get:
+      tags: [progress]
+      summary: Aggregate user progress
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+
+  /rag/query:
+    post:
+      tags: [rag]
+      summary: Internal RAG query (authenticated service)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query, subject_id]
+              properties:
+                query:
+                  type: string
+                subject_id:
+                  type: string
+                top_k:
+                  type: integer
+                  default: 5
+      responses:
+        '200':
+          description: Chunks returned
+
+components:
+  schemas:
+    Subject:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        grade:
+          type: integer
+        locale:
+          type: string
+
+    LessonSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        difficulty:
+          type: integer
+        estimated_minutes:
+          type: integer
+        progress_status:
+          type: string
+          enum: [not_started, in_progress, completed]
+
+    Lesson:
+      type: object
+      description: Full lesson per lesson-schema.yaml
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        lesson_id:
+          type: string
+        current_step_id:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+
+    QuizResult:
+      type: object
+      properties:
+        correct:
+          type: boolean
+        score:
+          type: number
+        feedback:
+          type: string
+        explanation:
+          type: string

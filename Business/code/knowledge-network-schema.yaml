@@ -1,0 +1,113 @@
+# Knowledge Network Schema v1.0
+# User-built knowledge base + AI evaluation + rank + rewards
+# See: Business/15-knowledge-network-algorithm.md
+
+schema_version: "1.0"
+
+knowledge_unit:
+  ku_id: ku_20260609_001
+  creator_id: user_creator_42
+  title: "3 bước giải phương trình bậc 1 — nhớ mãi"
+  content_type: micro_lesson    # micro_lesson | worked_example | quiz_pack | career_note | study_path
+  subject_tags: [math_grade8, linear_equation]
+  skill_ids: [linear_equation_solve]
+  locale: vi
+  body_md: |
+    ## Bước 1: Chuyển vế
+    ...
+  attachments:
+    - type: image
+      path: uploads/42/diagram.png
+  sources:
+    - label: "SGK Toán 8 tr.45"
+      url: null
+  status: published           # draft | pending_ai | pending_human | published | delisted
+  created_at: "2026-06-01T10:00:00+07:00"
+  published_at: "2026-06-02T08:00:00+07:00"
+
+  scores:
+    rank: 0.78                  # recomputed hourly
+    quality_q: 0.82
+    engagement_e: 0.71
+    social_value_s: 0.65
+    discovery_d: 0.12
+    penalty_p: 0.0
+
+ai_evaluation:
+  ku_id: ku_20260609_001
+  evaluated_at: "2026-06-02T08:05:00+07:00"
+  model: qwen2.5-14b-rubric-v1
+  dimensions:
+    accuracy: 0.90
+    pedagogy: 0.85
+    clarity: 0.88
+    source_grounding: 0.75
+    safety: 1.0
+  confidence: 0.86
+  summary_vi: "Giải thích rõ ràng, có cấu trúc 3 bước; nên thêm ví dụ số âm."
+  requires_human_review: false
+
+human_signals:
+  ku_id: ku_20260609_001
+  upvotes: 124
+  downvotes: 8
+  wilson_score: 0.91
+  saves: 45
+  shares: 12
+  reports: 0
+  peer_endorsements: 3
+  human_review_sample:
+    - reviewer_id: mod_01
+      score: 0.85
+      at: "2026-06-05T12:00:00+07:00"
+
+consumption_event:
+  id: cons_991
+  ku_id: ku_20260609_001
+  consumer_id: user_learner_7
+  consumer_type: human         # human | ai_agent
+  event_type: quiz_pass          # view_start | read_complete | quiz_pass | save | share | ai_study_session
+  weight: 0.40
+  metadata:
+    quiz_score: 0.8
+    session_id: "2026-06-09_20-00-00_abc"
+  at: "2026-06-09T20:30:00+07:00"
+  counted_in_engagement: true
+  fraud_flag: false
+
+creator_reputation:
+  user_id: user_creator_42
+  rep_score: 680
+  tier: contributor              # seed | contributor | expert | master
+  total_ku_published: 15
+  total_ku_eligible_reward: 8
+  payout_hold: false
+
+reward_payout:
+  id: pay_202606
+  creator_id: user_creator_42
+  period: "2026-06"
+  currency: KC                   # KC = knowledge credits | VND
+  amount: 150000
+  pool_share: 0.012
+  status: pending                # pending | paid | held
+  eligibility_snapshot:
+    qualifying_kus: [ku_20260609_001, ku_20260515_002]
+
+ranking_config:
+  weights:
+    w_q: 0.40
+    w_e: 0.25
+    w_s: 0.20
+    w_c: 0.10
+    w_d: 0.05
+  quality:
+    alpha_ai_vs_human: 0.6
+    min_confidence_publish: 0.65
+  engagement:
+    decay_tau_days: 14
+  payout:
+    min_q: 0.70
+    min_unique_consumptions: 20
+    min_payout_vnd: 50000
+    creator_feed_cap: 0.25

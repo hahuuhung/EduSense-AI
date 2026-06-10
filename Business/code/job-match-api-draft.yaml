@@ -1,0 +1,177 @@
+openapi: 3.1.0
+info:
+  title: EduSense Career & Job Match API
+  version: 0.1.0-draft
+  description: Career counseling, skill profiles, and job matching endpoints.
+
+servers:
+  - url: http://localhost:12395/api/v1/career
+
+tags:
+  - name: assessments
+  - name: profiles
+  - name: cv
+  - name: interviews
+  - name: jobs
+  - name: applications
+
+paths:
+  /assessments/{type}/start:
+    post:
+      tags: [assessments]
+      summary: Start career assessment (riasec, mbti_lite)
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [riasec, mbti_lite, strengths]
+      responses:
+        '201':
+          description: Assessment session started
+
+  /assessments/{session_id}/submit:
+    post:
+      tags: [assessments]
+      summary: Submit assessment answers
+      responses:
+        '200':
+          description: Results with career suggestions
+
+  /profiles/me:
+    get:
+      tags: [profiles]
+      summary: Get user skill profile & career goals
+      responses:
+        '200':
+          description: Skill profile JSON
+    patch:
+      tags: [profiles]
+      summary: Update goals, preferences
+      responses:
+        '200':
+          description: Updated
+
+  /profiles/me/skills:
+    get:
+      tags: [profiles]
+      summary: List skills with levels and verification
+      responses:
+        '200':
+          description: Skill list
+
+  /cv/analyze:
+    post:
+      tags: [cv]
+      summary: Upload CV for AI review
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Score, section feedback, suggestions
+
+  /interviews/mock/start:
+    post:
+      tags: [interviews]
+      summary: Start mock interview session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role_id:
+                  type: string
+                job_id:
+                  type: string
+      responses:
+        '201':
+          description: Session ID for voice WS
+
+  /interviews/mock/{session_id}/score:
+    get:
+      tags: [interviews]
+      summary: Get mock interview results
+      responses:
+        '200':
+          description: Scores and feedback
+
+  /jobs/matches:
+    get:
+      tags: [jobs]
+      summary: Get personalized job matches
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Ranked job matches with explanations
+
+  /jobs/{job_id}:
+    get:
+      tags: [jobs]
+      summary: Job detail
+      responses:
+        '200':
+          description: Full job posting
+
+  /jobs/{job_id}/explain:
+    get:
+      tags: [jobs]
+      summary: Why this job matches user profile
+      responses:
+        '200':
+          description: Match breakdown
+
+  /applications:
+    post:
+      tags: [applications]
+      summary: Apply to job (1-click)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [job_id]
+              properties:
+                job_id:
+                  type: string
+                cover_letter_auto:
+                  type: boolean
+                  default: true
+      responses:
+        '201':
+          description: Application submitted
+
+  /applications/me:
+    get:
+      tags: [applications]
+      summary: List user applications and status
+      responses:
+        '200':
+          description: Application list
+
+  /employer/jobs:
+    post:
+      tags: [jobs]
+      summary: Create job posting (employer auth)
+      responses:
+        '201':
+          description: Job created
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
